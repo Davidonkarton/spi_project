@@ -1,0 +1,212 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="spi-top" name="SPI и Avalon-MM">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1560" pageHeight="804" arrows="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="boundary" value="" style="rounded=0;fillColor=#ffffff;strokeColor=#8395a6;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="255" y="137" width="1260" height="510" as="geometry" />
+        </mxCell>
+        <mxCell id="host" value="" style="rounded=0;fillColor=#eef3f8;strokeColor=#253d53;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="36" y="286" width="155" height="181" as="geometry" />
+        </mxCell>
+        <mxCell id="regs" value="" style="rounded=0;fillColor=#4e7fad;strokeColor=#253d53;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="286" y="248" width="200" height="248" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl" value="" style="rounded=0;fillColor=#4e7fad;strokeColor=#253d53;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="655" y="282" width="180" height="167" as="geometry" />
+        </mxCell>
+        <mxCell id="core" value="" style="rounded=0;fillColor=#f1f5f9;strokeColor=#8395a6;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="989" y="218" width="495" height="313" as="geometry" />
+        </mxCell>
+        <mxCell id="master" value="" style="rounded=0;fillColor=#4e7fad;strokeColor=#253d53;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="282" width="139" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="slave" value="" style="rounded=0;fillColor=#4e7fad;strokeColor=#253d53;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1325" y="282" width="139" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="irq" value="" style="rounded=0;fillColor=#f1edf5;strokeColor=#253d53;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="324" y="548" width="123" height="49" as="geometry" />
+        </mxCell>
+        <mxCell id="avalon_cmd" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#385b7b;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="191" y="352" as="sourcePoint" />
+            <mxPoint x="286" y="352" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="avalon_rsp" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#385b7b;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="286" y="399" as="sourcePoint" />
+            <mxPoint x="191" y="399" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="control_req" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#495f73;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="486" y="328" as="sourcePoint" />
+            <mxPoint x="655" y="328" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="control_result" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#495f73;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="400" as="sourcePoint" />
+            <mxPoint x="486" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="core_req" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#495f73;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="835" y="328" as="sourcePoint" />
+            <mxPoint x="989" y="328" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="core_result" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#495f73;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="989" y="400" as="sourcePoint" />
+            <mxPoint x="835" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sck" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#b43a36;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1149" y="326" as="sourcePoint" />
+            <mxPoint x="1325" y="326" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mosi" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#42771b;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1149" y="356" as="sourcePoint" />
+            <mxPoint x="1325" y="356" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="miso" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#654384;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1325" y="386" as="sourcePoint" />
+            <mxPoint x="1149" y="386" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ssn" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#25668b;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1149" y="416" as="sourcePoint" />
+            <mxPoint x="1325" y="416" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="flags" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#775991;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="386" y="496" as="sourcePoint" />
+            <mxPoint x="386" y="548" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="irq_out" edge="1" parent="1" style="noEdgeStyle=1;rounded=0;strokeColor=#775991;strokeWidth=2.6;endArrow=block;endFill=1;jumpStyle=arc;jumpSize=7;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="386" y="597" as="sourcePoint" />
+            <mxPoint x="386" y="671" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="text_0" value="Структурная схема верхнего уровня SPI Master–Slave" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=35;fontColor=#181818;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="36" y="24.549999999999997" width="939.4296875" height="47.25" as="geometry" />
+        </mxCell>
+        <mxCell id="text_1" value="Один SPI Master и один SPI Slave · управление через Avalon-MM" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=20;fontColor=#424950;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="36" y="81.6" width="607.4453125" height="27.0" as="geometry" />
+        </mxCell>
+        <mxCell id="text_2" value="Одна ПЛИС · верхний модуль spi_ip" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=21;fontColor=#253d53;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="149.93" width="382.9609375" height="28.35" as="geometry" />
+        </mxCell>
+        <mxCell id="text_3" value="Общие сигналы i_clk и i_arstn" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=right;verticalAlign=middle;fontSize=16;fontColor=#42566b;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="1248.0" y="153.28" width="226.0" height="21.6" as="geometry" />
+        </mxCell>
+        <mxCell id="text_4" value="Мастер Avalon-MM" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=15;fontColor=#253d53;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="41.7578125" y="299.95" width="142.484375" height="20.25" as="geometry" />
+        </mxCell>
+        <mxCell id="text_5" value="Внешний модуль" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=14;fontColor=#526677;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="55.2578125" y="427.62" width="115.484375" height="18.900000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="text_6" value="Команда" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#385b7b;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="208.0" y="324.29" width="60.0" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_7" value="Ответ" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#385b7b;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="217.0" y="410.29" width="42.0" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_8" value="Регистровый блок" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=17;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305.0078125" y="263.61" width="161.984375" height="22.950000000000003" as="geometry" />
+        </mxCell>
+        <mxCell id="text_9" value="spi_regs_wrap" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=14;fontColor=#e2edf7;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="338.0" y="292.62" width="96.0" height="18.900000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="text_10" value="0 VERSION    1 RESET" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=14;fontColor=#ffffff;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="308.75" y="327.62" width="154.5" height="18.900000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="text_11" value="2 START        3 STATUS" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=14;fontColor=#ffffff;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="305.2734375" y="359.62" width="161.453125" height="18.900000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="text_12" value="4 CONFIG      5 TXDATA" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=14;fontColor=#ffffff;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="305.015625" y="391.62" width="161.96875" height="18.900000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="text_13" value="6 RXDATA      7 ERROR" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=14;fontColor=#ffffff;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="306.2734375" y="423.62" width="159.453125" height="18.900000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="text_14" value="Словные адреса Avalon" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#e2edf7;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="312.75390625" y="463.29" width="146.4921875" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_15" value="Контроллер SPI" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=18;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="672.00390625" y="336.94" width="145.9921875" height="24.3" as="geometry" />
+        </mxCell>
+        <mxCell id="text_16" value="spi_control" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=14;fontColor=#e2edf7;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="708.75" y="367.62" width="72.5" height="18.900000000000002" as="geometry" />
+        </mxCell>
+        <mxCell id="text_17" value="Команды и параметры" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#495f73;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="495.5" y="298.29" width="151.0" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_18" value="Статус и RXDATA" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#495f73;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="512.515625" y="412.29" width="116.96875" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_19" value="Сброс, старт, режим, TX" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#495f73;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="832.7578125" y="297.29" width="158.484375" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_20" value="Busy, Done, RX" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#495f73;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="862.0078125" y="412.29" width="99.984375" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_21" value="Ядро SPI · spi_core" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=18;fontColor=#253d53;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="234.94" width="174.5" height="24.3" as="geometry" />
+        </mxCell>
+        <mxCell id="text_22" value="SPI Master" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=17;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1034.75" y="292.61" width="90.5" height="22.950000000000003" as="geometry" />
+        </mxCell>
+        <mxCell id="text_23" value="SPI Slave" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=17;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1354.75" y="292.61" width="80.5" height="22.950000000000003" as="geometry" />
+        </mxCell>
+        <mxCell id="text_24" value="SCK" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#b43a36;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1221.25" y="306.29" width="31.5" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_25" value="MOSI" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#42771b;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1218.5" y="336.29" width="37.0" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_26" value="MISO" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#654384;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1218.5" y="366.29" width="37.0" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_27" value="SS_n" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=13;fontColor=#25668b;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1219.0" y="396.29" width="36.0" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_28" value="MISO идёт от Slave к Master, остальные три линии — от Master к Slave." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=12;fontColor=#3a4f64;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="487.96" width="402.9765625" height="16.200000000000003" as="geometry" />
+        </mxCell>
+        <mxCell id="text_29" value="DONE, START_REJECTED" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=13;fontColor=#775991;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="402" y="511.29" width="167.984375" height="17.55" as="geometry" />
+        </mxCell>
+        <mxCell id="text_30" value="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=center;verticalAlign=middle;fontSize=16;fontColor=#3e2d54;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="378.5" y="561.28" width="13.0" height="21.6" as="geometry" />
+        </mxCell>
+        <mxCell id="text_31" value="o_irq" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=15;fontColor=#775991;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="401" y="614.95" width="40.5" height="20.25" as="geometry" />
+        </mxCell>
+        <mxCell id="text_32" value="Avalon-MM, команда →  read, write, address[31:0], writedata[31:0], byteenable[3:0]" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=16;fontColor=#253d53;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="36" y="694.28" width="604.4921875" height="21.6" as="geometry" />
+        </mxCell>
+        <mxCell id="text_33" value="Avalon-MM, ответ ←  waitrequest, readdatavalid, writeresponsevalid, readdata[31:0], response[1:0]" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=16;fontColor=#253d53;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="36" y="724.28" width="716.9765625" height="21.6" as="geometry" />
+        </mxCell>
+        <mxCell id="text_34" value="SS_n активен нулём. Параметры кадра и передаваемые байты задаются через CONFIG и TXDATA." style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;spacing=0;align=left;verticalAlign=middle;fontSize=16;fontColor=#253d53;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="36" y="759.28" width="756.921875" height="21.6" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

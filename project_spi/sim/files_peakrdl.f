@@ -1,0 +1,16 @@
++define+USE_AVALON_INTERFACE
+../rtl/avalon_mm_intf.sv
+../peakrdl/spi_regs_pkg.sv
+../peakrdl/spi_regs.sv
+../peakrdl/spi_regs_wrap_generated.sv
+../rtl/spi_units.sv
+../rtl/spi_master.sv
+../rtl/spi_slave.sv
+../rtl/spi_core.sv
+../rtl/spi_control.sv
+../rtl/spi_ip.sv
+../rtl/spi_ip_avalon.sv
+../rtl/spi_test_rom.v
+../rtl/spi_result_fifo.v
+../rtl/spi_stand.sv
+tb_spi_stand.sv

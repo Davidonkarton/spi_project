@@ -1,0 +1,90 @@
+addrmap spi_regs {
+    name = "Регистровое пространство SPI Master–Slave";
+    desc = "Полнодуплексный обмен одним байтом на одной ПЛИС. 32-битные регистры с байтовыми адресами.";
+    default regwidth = 32;
+    default accesswidth = 32;
+
+    reg {
+        name = "Версия ядра";
+        field {
+            sw = r; hw = na; reset = 32'h0001_0000;
+            desc = "Старшие 16 бит — основная версия, младшие 16 бит — дополнительная. Версия 1.0.";
+        } value[31:0];
+    } VERSION @ 0x00;
+
+    reg {
+        name = "Программный сброс ядра";
+        field {
+            sw = w; hw = r; reset = 0; singlepulse = true;
+            desc = "Запись единицы формирует импульс на один такт. Обвязка использует импульс для сброса ядра, приёма и флагов; конфигурация и TX сохраняются.";
+        } pulse[0:0];
+    } RESET @ 0x04;
+
+    reg {
+        name = "Запуск обмена";
+        field {
+            sw = w; hw = r; reset = 0; singlepulse = true;
+            desc = "Запись единицы формирует запрос на один такт. Обвязка принимает его при READY=1.";
+        } pulse[0:0];
+    } START @ 0x08;
+
+    reg {
+        name = "Состояние ядра";
+        field {
+            sw = r; hw = w;
+            desc = "Ядро готово принять запрос запуска.";
+        } ready[0:0];
+        field {
+            sw = r; hw = w;
+            desc = "Ядро исполняет обмен.";
+        } busy[1:1];
+        field {
+            sw = rw; onwrite = woclr; hw = r; reset = 0;
+            hwset = true; hwclr = true; precedence = hw;
+            desc = "Флаг завершения. Аппаратная установка по окончании кадра; запись единицы очищает флаг. Обвязка также очищает его при новом принятом старте или программном сбросе.";
+        } done[2:2];
+    } STATUS @ 0x0C;
+
+    reg {
+        name = "Конфигурация SPI";
+        field {
+            sw = rw; hw = r; reset = 0;
+            desc = "Уровень покоя SCLK.";
+        } cpol[0:0];
+        field {
+            sw = rw; hw = r; reset = 0;
+            desc = "0 — выборка на первом фронте, 1 — на втором.";
+        } cpha[1:1];
+        field {
+            sw = rw; hw = r; reset = 3;
+            desc = "Значение делителя ядра. Полупериод SCLK занимает max(CLKDIV, 3) + 1 системных тактов.";
+        } clkdiv[15:8];
+    } CONFIG @ 0x10;
+
+    reg {
+        name = "Передаваемые байты";
+        field { sw = rw; hw = r; reset = 0; desc = "Байт, передаваемый Master."; } master_tx[7:0];
+        field { sw = rw; hw = r; reset = 0; desc = "Байт, передаваемый Slave."; } slave_tx[15:8];
+    } TXDATA @ 0x14;
+
+    reg {
+        name = "Принятые байты";
+        field {
+            sw = r; hw = w; reset = 0; we = true;
+            desc = "Байт, принятый Master. Обвязка обновляет его по окончании кадра.";
+        } master_rx[7:0];
+        field {
+            sw = r; hw = w; reset = 0; we = true;
+            desc = "Байт, принятый Slave. Обвязка обновляет его одновременно с байтом Master.";
+        } slave_rx[15:8];
+    } RXDATA @ 0x18;
+
+    reg {
+        name = "Ошибки";
+        field {
+            sw = rw; onwrite = woclr; hw = r; reset = 0;
+            hwset = true; hwclr = true; precedence = hw;
+            desc = "Запрос START отклонён при BUSY=1. Запись единицы или программный сброс очищают флаг.";
+        } start_rejected[0:0];
+    } ERROR @ 0x1C;
+};

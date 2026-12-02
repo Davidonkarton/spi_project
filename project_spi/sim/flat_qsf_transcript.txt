@@ -1,0 +1,20 @@
+PASS FIFO[0] = a659
+PASS FIFO[1] = e718
+PASS FIFO[2] = aa55
+PASS FIFO[3] = 4180
+PASS first run: 32 frames, all four SPI modes, IRQ and FIFO order
+PASS FIFO[0] = a659
+PASS FIFO[1] = e718
+PASS FIFO[2] = aa55
+PASS FIFO[3] = 4180
+PASS second run: FIFO pointers wrap correctly
+PASS FIFO[0] = a659
+PASS FIFO[1] = e718
+PASS FIFO[2] = aa55
+PASS FIFO[3] = 4180
+PASS restart after asynchronous reset
+PASS all laboratory 5 scenarios
+- tb_spi_stand.sv:60: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.034 2025-02-24
+- Verilator: $finish at 83us; walltime 0.028 s; speed 3.495 ms/s
+- Verilator: cpu 0.024 s on 1 threads; alloced 0 MB
