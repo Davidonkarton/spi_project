@@ -1,127 +1,287 @@
 module spi_stand (
-    input wire i_clk, i_arstn,
-    input wire i_button1_n, i_fifo_pop,
-    output wire o_busy, o_fifo_empty,
-    output reg o_done, o_error,
-    output wire [15:0] o_fifo_data,
-    output wire [5:0] o_fifo_count
+  input logic         clk_i,
+  input logic         rst_i,
+
+  input logic         button1_n_i,
+  input logic         fifo_pop_i,
+
+  output logic        busy_o,
+  output logic        fifo_empty_o,
+
+  output logic        done_o,
+  output logic        error_o,
+
+  output logic [15:0] fifo_data_o,
+  output logic [5:0]  fifo_count_o
 );
-    localparam [3:0] IDLE=0, CONFIGURE=1, LOAD_TX=2, START_SPI=3,
-                     WAIT_IRQ=4, READ_STATUS=5, READ_RX=6, ACK=7, RESET_IP=8;
-    localparam [5:0] MEM_DEPTH = 6'd32;
-    wire clk_work = i_clk;
-    reg button_meta, button_sync, button_prev;
-    reg [3:0] state;
-    reg [4:0] rom_addr;
-    reg [9:0] timeout_count;
-    reg pending;
-    wire [17:0] rom_word;
-    wire [15:0] expected_rx = {rom_word[7:0], rom_word[15:8]};
-    wire start_work = button_prev && !button_sync && (state == IDLE);
-    wire bus_request = (state != IDLE) && (state != WAIT_IRQ);
-    wire mm_write = (state != READ_STATUS) && (state != READ_RX);
-    wire mm_waitrequest, mm_rvalid, mm_wvalid, irq, fifo_full;
-    wire [1:0] mm_response;
-    wire [31:0] mm_rdata;
-    reg [31:0] mm_address, mm_writedata;
-    wire mm_read_req = bus_request && !pending && !mm_write;
-    wire mm_write_req = bus_request && !pending && mm_write;
-    wire accepted = (mm_read_req || mm_write_req) && !mm_waitrequest;
-    wire transfer = (pending || accepted) && (mm_write ? mm_wvalid : mm_rvalid);
-    wire mm_error = mm_response != 2'b00;
-    wire bus_fail = transfer && (mm_error ||
-        ((state == READ_STATUS) && (mm_rdata != 32'h5)) ||
-        ((state == READ_RX) && (fifo_full || (mm_rdata != {16'b0, expected_rx}))));
-    wire timeout = (state == WAIT_IRQ) && !irq && (&timeout_count);
-    wire fifo_push = transfer && !bus_fail && (state == READ_RX);
-    wire last_frame = {1'b0, rom_addr} == MEM_DEPTH - 6'd1;
-    wire finished = transfer && !mm_error && (state == ACK) && last_frame;
+  typedef enum logic [3:0] {
+    IDLE_S,
+    RESET_IP_S,
+    CONFIGURE_S,
+    LOAD_TX_S,
+    START_SPI_S,
+    WAIT_IRQ_S,
+    READ_STATUS_S,
+    READ_RX_S,
+    ACK_S
+  } state_t;
+  localparam logic [31:0] RESET_ADDR  = 32'd1;
+  localparam logic [31:0] START_ADDR  = 32'd2;
+  localparam logic [31:0] STATUS_ADDR = 32'd3;
+  localparam logic [31:0] CONFIG_ADDR = 32'd4;
+  localparam logic [31:0] TXDATA_ADDR = 32'd5;
+  localparam logic [31:0] RXDATA_ADDR = 32'd6;
 
-    assign o_busy = state != IDLE;
+  localparam [5:0] MEM_DEPTH = 6'd32;
+  logic  clk_work;
+  logic  button_pressed;
+  assign clk_work       = clk_i;
+  assign button_pressed = ( !button1_n_i );
+  logic button_meta, button_sync, button_prev;
+  state_t state, next_state;
+  logic [4:0]  rom_addr;
+  logic [9:0]  timeout_count;
+  logic        pending;
+  logic [17:0] rom_word;
+  logic [15:0] expected_rx;
+  assign expected_rx = {rom_word[7:0], rom_word[15:8]};
+  logic start_work;
+  assign start_work = ( !button_prev ) && button_sync && ( state == IDLE_S );
+  logic bus_request;
+  assign bus_request = ( state != IDLE_S ) && ( state != WAIT_IRQ_S );
+  logic mm_write;
+  assign mm_write = ( state != READ_STATUS_S ) && ( state != READ_RX_S );
+  logic        mm_waitrequest, mm_rvalid, mm_wvalid, irq, fifo_full;
+  logic [1:0]  mm_response;
+  logic [31:0] mm_rdata;
+  logic [31:0] mm_address, mm_writedata;
+  logic        mm_read_req;
+  assign mm_read_req = bus_request && ( !pending ) && ( !mm_write );
+  logic mm_write_req;
+  assign mm_write_req = bus_request && ( !pending ) && mm_write;
+  logic accepted;
+  assign accepted = ( mm_read_req || mm_write_req ) && ( !mm_waitrequest );
+  logic transfer;
+  assign transfer = ( pending || accepted ) && ( ( mm_write ) ? ( mm_wvalid ) : ( mm_rvalid ) );
+  logic mm_error;
+  assign mm_error = ( mm_response != 2'b00 );
+  logic bus_fail;
+  assign bus_fail = transfer && ( mm_error ||
+    ( ( state == READ_STATUS_S ) && ( mm_rdata != 32'h5 ) ) ||
+    ( ( state == READ_RX_S ) && ( fifo_full || ( mm_rdata != {16'b0, expected_rx} ) ) ) );
+  logic timeout;
+  assign timeout = ( state == WAIT_IRQ_S ) && ( !irq ) && ( &timeout_count );
+  logic fifo_push;
+  assign fifo_push = transfer && ( !bus_fail ) && ( state == READ_RX_S );
+  logic last_frame;
+  assign last_frame = {1'b0, rom_addr} == MEM_DEPTH - 6'd1;
+  logic finished;
+  assign finished = transfer && ( !mm_error ) && ( state == ACK_S ) && last_frame;
 
-    always @(posedge clk_work or negedge i_arstn)
-        if (!i_arstn) {button_prev, button_sync, button_meta} <= 3'b111;
-        else {button_prev, button_sync, button_meta} <= {button_sync, button_meta, i_button1_n};
-    always @(posedge clk_work or negedge i_arstn)
-        if (!i_arstn) pending <= 0;
-        else if (!bus_request || transfer) pending <= 0;
-        else if (accepted) pending <= 1;
-    always @(posedge clk_work or negedge i_arstn)
-        if (!i_arstn) rom_addr <= 0;
-        else if (start_work) rom_addr <= 0;
-        else if (transfer && !mm_error && (state == ACK) && !last_frame)
-            rom_addr <= rom_addr + 1'b1;
-    always @(posedge clk_work or negedge i_arstn)
-        if (!i_arstn) timeout_count <= 0;
-        else if (state != WAIT_IRQ) timeout_count <= 0;
-        else timeout_count <= timeout_count + 1'b1;
-    always @(posedge clk_work or negedge i_arstn)
-        if (!i_arstn) o_done <= 0;
-        else if (start_work) o_done <= 0;
-        else if (finished || bus_fail || timeout) o_done <= 1;
-    always @(posedge clk_work or negedge i_arstn)
-        if (!i_arstn) o_error <= 0;
-        else if (start_work) o_error <= 0;
-        else if (bus_fail || timeout) o_error <= 1;
+  assign busy_o = ( state != IDLE_S );
 
-    always @(posedge clk_work or negedge i_arstn)
-        if (!i_arstn) state <= IDLE;
-        else if (bus_fail || timeout) state <= IDLE;
-        else case (state)
-            IDLE: if (start_work) state <= RESET_IP;
-            RESET_IP: if (transfer) state <= CONFIGURE;
-            CONFIGURE: if (transfer) state <= LOAD_TX;
-            LOAD_TX: if (transfer) state <= START_SPI;
-            START_SPI: if (transfer) state <= WAIT_IRQ;
-            WAIT_IRQ: if (irq) state <= READ_STATUS;
-            READ_STATUS: if (transfer) state <= READ_RX;
-            READ_RX: if (transfer) state <= ACK;
-            ACK: if (transfer) state <= last_frame ? IDLE : CONFIGURE;
-            default: state <= IDLE;
-        endcase
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      button_meta <= 1'b0;
+    else
+      button_meta <= button_pressed;
 
-    always @* begin
-        mm_address = 0;
-        mm_writedata = 0;
-        case (state)
-            RESET_IP:  begin mm_address = 32'd1; mm_writedata = 32'h1; end
-            CONFIGURE: begin mm_address = 32'd4; mm_writedata = {24'h000003, 6'b0, rom_word[17:16]}; end
-            LOAD_TX:   begin mm_address = 32'd5; mm_writedata = {16'b0, rom_word[15:0]}; end
-            START_SPI: begin mm_address = 32'd2; mm_writedata = 32'h1; end
-            READ_STATUS: mm_address = 32'd3;
-            READ_RX: mm_address = 32'd6;
-            ACK: begin mm_address = 32'd3; mm_writedata = 32'h4; end
-            default: begin end
-        endcase
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      button_sync <= 1'b0;
+    else
+      button_sync <= button_meta;
+
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      button_prev <= 1'b0;
+    else
+      button_prev <= button_sync;
+
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      pending <= 0;
+    else if( ( !bus_request ) || transfer )
+      pending <= 0;
+    else if( accepted )
+      pending <= 1;
+
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      rom_addr <= 0;
+    else if( start_work )
+      rom_addr <= 0;
+    else if( transfer && ( !mm_error ) && ( state == ACK_S ) && ( !last_frame ) )
+      rom_addr <= rom_addr + 1'b1;
+
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      timeout_count <= 0;
+    else if( state != WAIT_IRQ_S )
+      timeout_count <= 0;
+    else
+      timeout_count <= timeout_count + 1'b1;
+
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      done_o <= 0;
+    else if( start_work )
+      done_o <= 0;
+    else if( finished || bus_fail || timeout )
+      done_o <= 1;
+
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      error_o <= 0;
+    else if( start_work )
+      error_o <= 0;
+    else if( bus_fail || timeout )
+      error_o <= 1;
+
+  always_ff @( posedge clk_work or posedge rst_i )
+    if( rst_i )
+      state <= IDLE_S;
+    else
+      state <= next_state;
+
+  always_comb begin
+    next_state = state;
+    if( bus_fail || timeout ) begin
+      next_state = IDLE_S;
+    end else begin
+      case( state )
+        IDLE_S: begin
+          if( start_work )
+            next_state = RESET_IP_S;
+        end
+
+        RESET_IP_S: begin
+          if( transfer )
+            next_state = CONFIGURE_S;
+        end
+
+        CONFIGURE_S: begin
+          if( transfer )
+            next_state = LOAD_TX_S;
+        end
+
+        LOAD_TX_S: begin
+          if( transfer )
+            next_state = START_SPI_S;
+        end
+
+        START_SPI_S: begin
+          if( transfer )
+            next_state = WAIT_IRQ_S;
+        end
+
+        WAIT_IRQ_S: begin
+          if( irq )
+            next_state = READ_STATUS_S;
+        end
+
+        READ_STATUS_S: begin
+          if( transfer )
+            next_state = READ_RX_S;
+        end
+
+        READ_RX_S: begin
+          if( transfer )
+            next_state = ACK_S;
+        end
+
+        ACK_S: begin
+          if( transfer )
+            next_state = ( last_frame ) ? ( IDLE_S ) : ( CONFIGURE_S );
+        end
+
+        default: next_state = IDLE_S;
+      endcase
     end
+  end
 
-    spi_test_rom test_rom(rom_addr, rom_word);
-    spi_result_fifo result_fifo(clk_work, i_arstn, start_work, fifo_push, i_fifo_pop,
-        mm_rdata[15:0], o_fifo_data, o_fifo_empty, fifo_full, o_fifo_count);
+  always_comb begin
+    mm_address = 0;
+    mm_writedata = 0;
+    case( state )
+      RESET_IP_S:  begin mm_address = RESET_ADDR; mm_writedata = 32'h1; end
+      CONFIGURE_S: begin
+        mm_address = CONFIG_ADDR;
+        mm_writedata = {24'h000003, 6'b0, rom_word[17:16]};
+      end
+
+      LOAD_TX_S:   begin mm_address = TXDATA_ADDR; mm_writedata = {16'b0, rom_word[15:0]}; end
+      START_SPI_S: begin
+        mm_address = START_ADDR;
+        mm_writedata = 32'h1;
+      end
+
+      READ_STATUS_S: mm_address = STATUS_ADDR;
+      READ_RX_S: mm_address = RXDATA_ADDR;
+      ACK_S: begin
+        mm_address = STATUS_ADDR;
+        mm_writedata = 32'h4;
+      end
+
+      default: begin end
+    endcase
+  end
+
+  spi_test_rom test_rom (
+    .addr_i ( rom_addr ),
+    .word_o ( rom_word )
+  );
+  spi_result_fifo result_fifo (
+    .clk_i      ( clk_work ),
+    .rst_i      ( rst_i ),
+    .clear_i    ( start_work ),
+    .push_i     ( fifo_push ),
+    .pop_i      ( fifo_pop_i ),
+    .data_in_i  ( mm_rdata[15:0] ),
+    .data_out_o ( fifo_data_o ),
+    .empty_o    ( fifo_empty_o ),
+    .full_o     ( fifo_full ),
+    .count_o    ( fifo_count_o )
+  );
 `ifdef USE_AVALON_INTERFACE
-    avalon_mm_intf bus();
-    assign bus.read = mm_read_req;
-    assign bus.write = mm_write_req;
-    assign bus.address = mm_address;
-    assign bus.writedata = mm_writedata;
-    assign bus.byteenable = 4'hf;
-    assign mm_waitrequest = bus.waitrequest;
-    assign mm_rvalid = bus.readdatavalid;
-    assign mm_wvalid = bus.writeresponsevalid;
-    assign mm_rdata = bus.readdata;
-    assign mm_response = bus.response;
-    spi_ip_avalon dut (
-        .i_clk(clk_work), .i_arstn(i_arstn), .avalon(bus),
-        .o_ready(), .o_busy(), .o_done(), .o_irq(irq)
-    );
+  avalon_mm_intf bus();
+  assign bus.read       = mm_read_req;
+  assign bus.write      = mm_write_req;
+  assign bus.address    = mm_address;
+  assign bus.writedata  = mm_writedata;
+  assign bus.byteenable = 4'hf;
+  assign mm_waitrequest = bus.waitrequest;
+  assign mm_rvalid      = bus.readdatavalid;
+  assign mm_wvalid      = bus.writeresponsevalid;
+  assign mm_rdata       = bus.readdata;
+  assign mm_response    = bus.response;
+  spi_ip_avalon dut (
+    .clk_i   ( clk_work ),
+    .rst_i   ( rst_i ),
+    .avalon  ( bus ),
+    .ready_o (),
+    .busy_o  (),
+    .done_o  (),
+    .irq_o   ( irq )
+  );
 `else
-    spi_ip dut (
-        .i_clk(clk_work), .i_arstn(i_arstn),
-        .i_read(mm_read_req), .i_write(mm_write_req),
-        .i_address(mm_address), .i_writedata(mm_writedata), .i_byteenable(4'hf),
-        .o_waitrequest(mm_waitrequest), .o_readdatavalid(mm_rvalid),
-        .o_writeresponsevalid(mm_wvalid), .o_readdata(mm_rdata), .o_response(mm_response),
-        .o_ready(), .o_busy(), .o_done(), .o_irq(irq)
-    );
+  spi_ip dut (
+    .clk_i                ( clk_work ),
+    .rst_i                ( rst_i ),
+    .read_i               ( mm_read_req ),
+    .write_i              ( mm_write_req ),
+    .address_i            ( mm_address ),
+    .writedata_i          ( mm_writedata ),
+    .byteenable_i         ( 4'hf ),
+    .waitrequest_o        ( mm_waitrequest ),
+    .readdatavalid_o      ( mm_rvalid ),
+    .writeresponsevalid_o ( mm_wvalid ),
+    .readdata_o           ( mm_rdata ),
+    .response_o           ( mm_response ),
+    .ready_o              (),
+    .busy_o               (),
+    .done_o               (),
+    .irq_o                ( irq )
+  );
 `endif
 endmodule

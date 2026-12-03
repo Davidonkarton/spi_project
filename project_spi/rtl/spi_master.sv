@@ -1,63 +1,154 @@
 module spi_master (
-    input logic i_clk, i_arstn, i_start, i_cpol, i_cpha, i_miso,
-    input logic [7:0] i_clkdiv, i_tx_data,
-    output logic o_ss_n, o_sclk, o_mosi, o_busy, o_done,
-    output logic [7:0] o_rx_data
+  input logic        clk_i,
+  input logic        rst_i,
+  input logic        srst_i,
+
+  input logic        start_i,
+  input logic        cpol_i,
+  input logic        cpha_i,
+  input logic        miso_i,
+  input logic  [7:0] clkdiv_i,
+  input logic  [7:0] tx_data_i,
+
+  output logic       ss_n_o,
+  output logic       sclk_o,
+
+  output logic       mosi_o,
+  output logic       busy_o,
+
+  output logic       done_o,
+  output logic [7:0] rx_data_o
 );
-    typedef enum logic [1:0] {IDLE, TRANSFER, HOLD, DONE} state_t;
-    state_t state, next_state;
-    logic [2:0] r_ctrl;
-    logic [7:0] r_clkdiv, r_tx_data, tx_q, rx_q;
-    logic [3:0] bit_count;
-    logic start, load, tick, phase, sample_en, shift_en, end_clock;
+  localparam logic [7:0] MIN_CLKDIV = 8'd3;
 
-    assign start = state == IDLE && i_start;
-    assign load = state == TRANSFER && r_ctrl[2];
-    assign sample_en = tick && state == TRANSFER && phase == r_ctrl[0];
-    assign shift_en = tick && state == TRANSFER && phase != r_ctrl[0]
-                      && bit_count != 0 && bit_count != 8;
-    assign end_clock = tick && phase
-                       && (bit_count == 8 || (r_ctrl[0] && bit_count == 7));
+  typedef enum logic [1:0] {IDLE_S, TRANSFER_S, HOLD_S, DONE_S} state_t;
+  state_t state, next_state;
+  logic [2:0] r_ctrl;
+  logic [7:0] r_clkdiv, r_tx_data, tx_q, rx_q;
+  logic [3:0] bit_count;
+  logic       start, load, tick, phase, sample_en, shift_en, end_clock;
 
-    always_comb begin
-        next_state = state;
-        case (state)
-            IDLE: if (start) next_state = TRANSFER;
-            TRANSFER: if (end_clock) next_state = HOLD;
-            HOLD: if (tick) next_state = DONE;
-            DONE: next_state = IDLE;
-            default: next_state = IDLE;
-        endcase
-    end
-    always_ff @(posedge i_clk or negedge i_arstn)
-        if (!i_arstn) state <= IDLE;
-        else state <= next_state;
-    always_ff @(posedge i_clk or negedge i_arstn)
-        if (!i_arstn) r_ctrl <= 0;
-        else if (start) r_ctrl <= {1'b1, i_cpol, i_cpha};
-        else r_ctrl <= {1'b0, r_ctrl[1:0]};
-    always_ff @(posedge i_clk or negedge i_arstn)
-        if (!i_arstn) r_clkdiv <= 3;
-        else if (start) r_clkdiv <= i_clkdiv < 3 ? 8'd3 : i_clkdiv;
-    always_ff @(posedge i_clk or negedge i_arstn)
-        if (!i_arstn) r_tx_data <= 0;
-        else if (start) r_tx_data <= i_tx_data;
-    always_ff @(posedge i_clk or negedge i_arstn)
-        if (!i_arstn) phase <= 0;
-        else if (tick && state == TRANSFER) phase <= !phase;
-    always_ff @(posedge i_clk or negedge i_arstn)
-        if (!i_arstn) o_rx_data <= 0;
-        else if (state == HOLD && tick) o_rx_data <= rx_q;
+  assign start     = ( state == IDLE_S ) && start_i;
+  assign load      = ( state == TRANSFER_S ) && r_ctrl[2];
+  assign sample_en = tick && ( state == TRANSFER_S ) && ( phase == r_ctrl[0] );
+  assign shift_en  = tick && ( state == TRANSFER_S ) && ( phase != r_ctrl[0] )
+           && ( bit_count != 0 ) && ( bit_count != 8 );
+  assign end_clock = tick && phase
+            && ( ( bit_count == 8 ) || ( r_ctrl[0] && ( bit_count == 7 ) ) );
 
-    spi_divider divider(i_clk, i_arstn,
-        (state == TRANSFER && !load) || state == HOLD, r_clkdiv, tick);
-    spi_count4 counter(i_clk, i_arstn, start, sample_en, bit_count);
-    spi_shift8 tx(i_clk, i_arstn, load, shift_en, 1'b0, r_tx_data, tx_q);
-    spi_shift8 rx(i_clk, i_arstn, start, sample_en, i_miso, 8'b0, rx_q);
+  always_comb begin
+    next_state = state;
+    case( state )
+      IDLE_S: begin
+        if( start )
+          next_state = TRANSFER_S;
+      end
 
-    assign o_sclk = state == IDLE ? i_cpol : phase ^ r_ctrl[1];
-    assign o_mosi = tx_q[7];
-    assign o_ss_n = !(state == TRANSFER || state == HOLD);
-    assign o_busy = state != IDLE;
-    assign o_done = state == DONE;
+      TRANSFER_S: begin
+        if( end_clock )
+          next_state = HOLD_S;
+      end
+
+      HOLD_S: begin
+        if( tick )
+          next_state = DONE_S;
+      end
+
+      DONE_S: next_state = IDLE_S;
+      default: next_state = IDLE_S;
+    endcase
+  end
+
+  always_ff @( posedge clk_i or posedge rst_i )
+    if( rst_i )
+      state <= IDLE_S;
+    else if( srst_i )
+      state <= IDLE_S;
+    else
+      state <= next_state;
+
+  always_ff @( posedge clk_i or posedge rst_i )
+    if( rst_i )
+      r_ctrl <= 0;
+    else if( srst_i )
+      r_ctrl <= 0;
+    else if( start )
+      r_ctrl <= {1'b1, cpol_i, cpha_i};
+    else
+      r_ctrl <= {1'b0, r_ctrl[1:0]};
+
+  always_ff @( posedge clk_i or posedge rst_i )
+    if( rst_i )
+      r_clkdiv <= MIN_CLKDIV;
+    else if( srst_i )
+      r_clkdiv <= MIN_CLKDIV;
+    else if( start )
+      r_clkdiv <= ( clkdiv_i < MIN_CLKDIV ) ? ( MIN_CLKDIV ) : ( clkdiv_i );
+
+  always_ff @( posedge clk_i or posedge rst_i )
+    if( rst_i )
+      r_tx_data <= 0;
+    else if( srst_i )
+      r_tx_data <= 0;
+    else if( start )
+      r_tx_data <= tx_data_i;
+
+  always_ff @( posedge clk_i or posedge rst_i )
+    if( rst_i )
+      phase <= 0;
+    else if( srst_i )
+      phase <= 0;
+    else if( tick && ( state == TRANSFER_S ) )
+      phase <= !phase;
+
+  always_ff @( posedge clk_i or posedge rst_i )
+    if( rst_i )
+      rx_data_o <= 0;
+    else if( srst_i )
+      rx_data_o <= 0;
+    else if( ( state == HOLD_S ) && tick )
+      rx_data_o <= rx_q;
+
+  spi_divider divider (
+    .clk_i    ( clk_i ),
+    .rst_i    ( rst_i ),
+    .srst_i   ( srst_i ),
+    .enable_i ( ( ( state == TRANSFER_S ) && ( !load ) ) || ( state == HOLD_S ) ),
+    .limit_i  ( r_clkdiv ),
+    .tick_o   ( tick )
+  );
+  spi_count4 counter (
+    .clk_i     ( clk_i ),
+    .rst_i     ( rst_i ),
+    .srst_i    ( srst_i ),
+    .clear_i   ( start ),
+    .advance_i ( sample_en ),
+    .q_o       ( bit_count )
+  );
+  spi_shift8 tx (
+    .clk_i         ( clk_i ),
+    .rst_i         ( rst_i ),
+    .srst_i        ( srst_i ),
+    .load_i        ( load ),
+    .shift_i       ( shift_en ),
+    .serial_in_i   ( 1'b0 ),
+    .parallel_in_i ( r_tx_data ),
+    .q_o           ( tx_q )
+  );
+  spi_shift8 rx (
+    .clk_i         ( clk_i ),
+    .rst_i         ( rst_i ),
+    .srst_i        ( srst_i ),
+    .load_i        ( start ),
+    .shift_i       ( sample_en ),
+    .serial_in_i   ( miso_i ),
+    .parallel_in_i ( 8'b0 ),
+    .q_o           ( rx_q )
+  );
+
+  assign sclk_o = ( state == IDLE_S ) ? ( cpol_i ) : ( phase ^ r_ctrl[1] );
+  assign mosi_o = tx_q[7];
+  assign ss_n_o = !( ( state == TRANSFER_S ) || ( state == HOLD_S ) );
+  assign busy_o = ( state != IDLE_S );
+  assign done_o = ( state == DONE_S );
 endmodule

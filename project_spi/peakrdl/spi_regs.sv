@@ -3,7 +3,7 @@
 
 module spi_regs (
         input wire clk,
-        input wire arst_n,
+        input wire arst,
 
         avalon_mm_intf.agent avalon,
 
@@ -265,8 +265,8 @@ module spi_regs (
         field_combo.RESET.pulse.next = next_c;
         field_combo.RESET.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.RESET.pulse.value <= 1'h0;
         end else begin
             if(field_combo.RESET.pulse.load_next) begin
@@ -291,8 +291,8 @@ module spi_regs (
         field_combo.START.pulse.next = next_c;
         field_combo.START.pulse.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.START.pulse.value <= 1'h0;
         end else begin
             if(field_combo.START.pulse.load_next) begin
@@ -320,8 +320,8 @@ module spi_regs (
         field_combo.STATUS.done.next = next_c;
         field_combo.STATUS.done.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.STATUS.done.value <= 1'h0;
         end else begin
             if(field_combo.STATUS.done.load_next) begin
@@ -343,8 +343,8 @@ module spi_regs (
         field_combo.CONFIG.cpol.next = next_c;
         field_combo.CONFIG.cpol.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.CONFIG.cpol.value <= 1'h0;
         end else begin
             if(field_combo.CONFIG.cpol.load_next) begin
@@ -366,8 +366,8 @@ module spi_regs (
         field_combo.CONFIG.cpha.next = next_c;
         field_combo.CONFIG.cpha.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.CONFIG.cpha.value <= 1'h0;
         end else begin
             if(field_combo.CONFIG.cpha.load_next) begin
@@ -389,8 +389,8 @@ module spi_regs (
         field_combo.CONFIG.clkdiv.next = next_c;
         field_combo.CONFIG.clkdiv.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.CONFIG.clkdiv.value <= 8'h3;
         end else begin
             if(field_combo.CONFIG.clkdiv.load_next) begin
@@ -412,8 +412,8 @@ module spi_regs (
         field_combo.TXDATA.master_tx.next = next_c;
         field_combo.TXDATA.master_tx.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.TXDATA.master_tx.value <= 8'h0;
         end else begin
             if(field_combo.TXDATA.master_tx.load_next) begin
@@ -435,8 +435,8 @@ module spi_regs (
         field_combo.TXDATA.slave_tx.next = next_c;
         field_combo.TXDATA.slave_tx.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.TXDATA.slave_tx.value <= 8'h0;
         end else begin
             if(field_combo.TXDATA.slave_tx.load_next) begin
@@ -458,8 +458,8 @@ module spi_regs (
         field_combo.RXDATA.master_rx.next = next_c;
         field_combo.RXDATA.master_rx.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.RXDATA.master_rx.value <= 8'h0;
         end else begin
             if(field_combo.RXDATA.master_rx.load_next) begin
@@ -480,8 +480,8 @@ module spi_regs (
         field_combo.RXDATA.slave_rx.next = next_c;
         field_combo.RXDATA.slave_rx.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.RXDATA.slave_rx.value <= 8'h0;
         end else begin
             if(field_combo.RXDATA.slave_rx.load_next) begin
@@ -508,8 +508,8 @@ module spi_regs (
         field_combo.ERROR.start_rejected.next = next_c;
         field_combo.ERROR.start_rejected.load_next = load_next_c;
     end
-    always_ff @(posedge clk or negedge arst_n) begin
-        if(~arst_n) begin
+    always_ff @(posedge clk or posedge arst) begin
+        if(arst) begin
             field_storage.ERROR.start_rejected.value <= 1'h0;
         end else begin
             if(field_combo.ERROR.start_rejected.load_next) begin
