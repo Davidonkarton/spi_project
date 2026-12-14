@@ -1,0 +1,13 @@
+/db/
+/incremental_db/
+/output_files/
+/run_sim/obj_dir/
+/run_sim/work/
+/run_sim/transcript
+/run_sim/modelsim.ini
+__pycache__/
+*.qws
+*.sof
+*.vcd
+*.wlf
+.DS_Store

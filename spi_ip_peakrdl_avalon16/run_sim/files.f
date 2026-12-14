@@ -1,0 +1,14 @@
+../avalon_mm_intf.sv
+../spi_regs_pkg.sv
+../spi_regs.sv
+../spi_regs_wrap.sv
+../spi_shift8.sv
+../spi_count4.sv
+../spi_divider.sv
+../spi_edge.sv
+../spi_master.sv
+../spi_slave.sv
+../spi_core.sv
+../spi_control.sv
+../spi_ip.sv
+tb_spi_ip.sv
